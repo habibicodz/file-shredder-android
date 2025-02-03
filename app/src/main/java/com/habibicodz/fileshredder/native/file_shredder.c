@@ -125,15 +125,15 @@ char* subString(const char* __arr, int from) {
 
 
 char* getName(char* __arr) {
-    int lastIndexOfSeperator;
-    if ((lastIndexOfSeperator = indexOf(__arr, '\\')) == -1) {
-        lastIndexOfSeperator = indexOf(__arr, '/');
+    int seperater;
+    if ((seperater = indexOf(__arr, '\\')) == -1) {
+        seperater = indexOf(__arr, '/');
     }
     
-    if (lastIndexOfSeperator == -1) {
+    if (seperater == -1) {
         return NULL;
     }
 
-    char* name = subString(__arr, lastIndexOfSeperator + 1);
+    char* name = subString(__arr, seperater + 1);
     return name;
 }
