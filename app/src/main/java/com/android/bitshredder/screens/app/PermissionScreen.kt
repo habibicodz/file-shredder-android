@@ -13,7 +13,11 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -24,22 +28,42 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.android.bitshredder.R
 import com.android.bitshredder.ui.buttons.AppElevatedButton
 import com.android.bitshredder.ui.theme.BackgroundColor
 import com.android.bitshredder.ui.theme.Poppins
 import com.android.bitshredder.ui.theme.PrimaryColor
+import com.android.bitshredder.utils.SettingsUtil
 
 
 @Preview
 @Composable
 fun PermissionScreen(
-    canAskStorage: Boolean = true,
-    onGrant: (() -> Unit)? = null
+    onGrant: (() -> Unit)? = null,
+    onContinue: (() -> Unit)? = null
 ) {
     val context: Context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val storagePermissionDescription = remember {
         context.applicationContext.getString(R.string.storage_permission_description)
+    }
+
+    LaunchedEffect(true) {
+        lifecycleOwner.lifecycle.currentStateFlow.collect { lifecycleState ->
+            when (lifecycleState) {
+                Lifecycle.State.RESUMED -> {
+                    if (SettingsUtil.isStorageGranted(context.applicationContext)) {
+                        onContinue?.invoke()
+                    }
+                }
+
+                else -> {
+
+                }
+            }
+        }
     }
 
     Scaffold(

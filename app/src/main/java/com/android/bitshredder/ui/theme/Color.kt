@@ -17,5 +17,5 @@ val LightGray = Color(0xFFEEEEEE)
 val PrimaryColor = Color(0xFFD92B2B)
 val PrimaryColorLight = Color(0xFFFABFBF)
 
-val GreenColor = Color(0xFF00A64F)
+val GreenColor = Color(0xFF28C586)
 val GreenColorLight = Color(0xFFBBFDD3)

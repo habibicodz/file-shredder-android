@@ -4,7 +4,7 @@ import android.app.Application
 import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.android.bitshredder.navgraph.app.AppNavGraph
+import com.android.bitshredder.navgraph.AppNavGraph
 import com.android.bitshredder.utils.PreferenceUtil
 import com.android.bitshredder.utils.SettingsUtil
 import kotlinx.coroutines.Dispatchers
@@ -17,50 +17,5 @@ import kotlinx.coroutines.launch
 class AppViewModel(
     application: Application
 ) : AndroidViewModel(application) {
-    private val applicationContext: Context = application.applicationContext
 
-    private val _isStorageGranted = MutableStateFlow(false)
-
-    private val _appNavGraph = MutableStateFlow<AppNavGraph>(AppNavGraph.Splash)
-    val appNavGraph = _appNavGraph.asStateFlow()
-
-    init {
-        viewModelScope.launch(Dispatchers.IO) {
-            delay(1000)
-            loadAppScreen()
-        }
-    }
-
-    fun finishWelcome() {
-        viewModelScope.launch(Dispatchers.IO) {
-            PreferenceUtil.finishWelcome(applicationContext)
-            loadAppScreen()
-        }
-    }
-
-    fun checkStoragePermission() {
-        _isStorageGranted.update {
-            SettingsUtil.isStorageGranted(applicationContext)
-        }
-
-        loadAppScreen()
-    }
-
-    private fun loadAppScreen() {
-        viewModelScope.launch(Dispatchers.IO) {
-            val newAppNavGraph = if (!PreferenceUtil.isWelcomeFinished(applicationContext)) {
-                AppNavGraph.Welcome
-            } else if (!SettingsUtil.isStorageGranted(applicationContext)) {
-                AppNavGraph.Permission
-            } else {
-                AppNavGraph.Main
-            }
-
-            if (_appNavGraph.value != newAppNavGraph) {
-                _appNavGraph.update {
-                    newAppNavGraph
-                }
-            }
-        }
-    }
 }

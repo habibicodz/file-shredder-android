@@ -8,64 +8,79 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.splashscreen.SplashScreen
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.ViewModelProvider
-import com.android.bitshredder.navgraph.app.AppNavGraph
-import com.android.bitshredder.screens.app.MainScreen
-import com.android.bitshredder.screens.app.PermissionScreen
-import com.android.bitshredder.screens.app.SplashScreen
-import com.android.bitshredder.screens.app.WelcomeScreen
+import androidx.navigation.compose.rememberNavController
+import com.android.bitshredder.navgraph.AppNavGraph
+import com.android.bitshredder.navhosts.AppNavHost
 import com.android.bitshredder.ui.theme.BackgroundColor
+import com.android.bitshredder.utils.PreferenceUtil
+import com.android.bitshredder.utils.SettingsUtil
 import com.android.bitshredder.viewmodels.AppViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private lateinit var windowInsetsControllerCompat: WindowInsetsControllerCompat
     private lateinit var appViewModel: AppViewModel
+    private lateinit var splashScreen: SplashScreen
+    private var showSplashScreen = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        appViewModel = ViewModelProvider(this)[AppViewModel::class.java]
-
         enableEdgeToEdge()
+        splashScreen = installSplashScreen()
+        splashScreen.setKeepOnScreenCondition {
+            return@setKeepOnScreenCondition showSplashScreen
+        }
+
+        appViewModel = ViewModelProvider(this)[AppViewModel::class.java]
         window.statusBarColor = BackgroundColor.toArgb()
         window.navigationBarColor = BackgroundColor.toArgb()
         windowInsetsControllerCompat = WindowInsetsControllerCompat(window, window.decorView)
         windowInsetsControllerCompat.isAppearanceLightStatusBars = true
         windowInsetsControllerCompat.isAppearanceLightNavigationBars = true
         setContent {
-            val appNavGraph by appViewModel.appNavGraph.collectAsState()
+            val appNavController = rememberNavController()
+            val coroutineScope = rememberCoroutineScope()
 
-            when (appNavGraph) {
-                is AppNavGraph.Splash -> {
-                    SplashScreen()
-                }
-
-                is AppNavGraph.Permission -> {
-                    PermissionScreen(
-                        onGrant = {
-                            grantStoragePermission()
-                        }
-                    )
-                }
-
-                is AppNavGraph.Welcome -> {
-                    WelcomeScreen(
-                        onContinue = {
-                            appViewModel.finishWelcome()
-                        }
-                    )
-                }
-
-                is AppNavGraph.Main -> {
-                    MainScreen(
-
-                    )
+            LaunchedEffect(true) {
+                coroutineScope.launch {
+                    appNavController.navigate(getInitialScreen())
+                    delay(500)
+                    showSplashScreen = false
                 }
             }
+
+            AppNavHost(
+                navController = appNavController,
+                startDestination = AppNavGraph.Splash,
+                onGrant = {
+                    grantStoragePermission()
+                },
+                onResetGraph = {
+                    appNavController.navigate(getInitialScreen()) {
+                        popUpTo(appNavController.graph.id) {
+                            inclusive = true
+                        }
+                    }
+                }
+            )
+        }
+    }
+
+    private fun getInitialScreen(): AppNavGraph {
+        return if (!PreferenceUtil.isWelcomeFinished(applicationContext)) {
+            AppNavGraph.Welcome
+        } else if (!SettingsUtil.isStorageGranted(applicationContext)) {
+            AppNavGraph.Permission
+        } else {
+            AppNavGraph.Main
         }
     }
 
@@ -83,23 +98,6 @@ class MainActivity : ComponentActivity() {
                 ),
                 STORAGE_PERMISSION_REQUEST_CODE
             )
-        }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        appViewModel.checkStoragePermission()
-    }
-
-    override fun onActivityResult(
-        requestCode: Int,
-        resultCode: Int,
-        data: Intent?,
-        caller: ComponentCaller
-    ) {
-        super.onActivityResult(requestCode, resultCode, data, caller)
-        if (requestCode == STORAGE_PERMISSION_REQUEST_CODE) {
-            appViewModel.checkStoragePermission()
         }
     }
 
