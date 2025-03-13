@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "com.habibicodz.bitshredder"
+    namespace = "com.android.bitshredder"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.habibicodz.bitshredder"
+        applicationId = "com.android.bitshredder"
         minSdk = 24
         targetSdk = 35
         versionCode = 1
