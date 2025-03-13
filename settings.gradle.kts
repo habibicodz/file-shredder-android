@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "FileShredder"
+rootProject.name = "BitShredder"
 include(":app")

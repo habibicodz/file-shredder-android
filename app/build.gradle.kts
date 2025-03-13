@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "com.habibicodz.fileshredder"
+    namespace = "com.habibicodz.bitshredder"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.habibicodz.fileshredder"
+        applicationId = "com.habibicodz.bitshredder"
         minSdk = 24
         targetSdk = 35
         versionCode = 1

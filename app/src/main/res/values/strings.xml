@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">FileShredder</string>
-    <string name="app_shared_preference_name">shredder_app_prefs</string>
+    <string name="app_name">BitShredder</string>
+    <string name="app_shared_preference_name">bitshredder_app_prefs</string>
     <string name="is_welcome_finished_pref">is_welcome_finished_pref</string>
 </resources>
