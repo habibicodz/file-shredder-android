@@ -32,10 +32,10 @@ class MainActivity : ComponentActivity() {
 
         enableEdgeToEdge()
         window.statusBarColor = BackgroundColor.toArgb()
-        window.navigationBarColor = Color.Black.toArgb()
+        window.navigationBarColor = BackgroundColor.toArgb()
         windowInsetsControllerCompat = WindowInsetsControllerCompat(window, window.decorView)
         windowInsetsControllerCompat.isAppearanceLightStatusBars = true
-        windowInsetsControllerCompat.isAppearanceLightNavigationBars = false
+        windowInsetsControllerCompat.isAppearanceLightNavigationBars = true
         setContent {
             val appNavGraph by appViewModel.appNavGraph.collectAsState()
 
