@@ -74,8 +74,8 @@ fun FreeSpaceComponent(
                     Text(
                         text = formattedFreeSpace,
                         color = GreenColor,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 20.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 22.sp,
                         fontFamily = Poppins
                     )
 

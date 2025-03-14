@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.IconButton
@@ -31,10 +32,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.android.bitshredder.R
+import com.android.bitshredder.models.Shredder
 import com.android.bitshredder.ui.components.FreeSpaceComponent
-import com.android.bitshredder.ui.dialogs.AppAlertDialog
+import com.android.bitshredder.ui.dialogs.AlgorithmSelectorDialog
 import com.android.bitshredder.ui.theme.BackgroundColor
 import com.android.bitshredder.ui.theme.Poppins
+import com.android.bitshredder.ui.theme.TextColorOnBackground
 
 @Composable
 @Preview
@@ -43,11 +46,11 @@ fun MainScreen(
     formatedAvailableSpace: String = "",
     formattedTotalSpace: String = "",
     freeSpaceProgress: Float = 0.5f,
-    onStartShredFreeSpace: (() -> Unit)? = null
+    onShredFreeSpace: ((Shredder) -> Unit)? = null
 ) {
     val context = LocalContext.current
 
-    var showShredFreeSpaceAsk by remember {
+    var showSelectAlgorithm by remember {
         mutableStateOf(false)
     }
 
@@ -59,21 +62,16 @@ fun MainScreen(
         )
     }
 
-    if (showShredFreeSpaceAsk) {
-        AppAlertDialog(
-            title = "Shred Free Space",
-            description = "Overwrite free space to prevent deleted file recovery and enhance security. Proceed?",
-            negativeButtonTitle = "Cancel",
-            positiveButtonTitle = "Shred",
-            onPositiveClicked = {
-                onStartShredFreeSpace?.invoke()
-                showShredFreeSpaceAsk = false
-            },
-            onNegativeClicked = {
-                showShredFreeSpaceAsk = false
-            },
+    if (showSelectAlgorithm) {
+        AlgorithmSelectorDialog(
             onDismissRequest = {
-                showShredFreeSpaceAsk = false
+                showSelectAlgorithm = false
+            },
+            onAlgorithmSelect = {
+                onShredFreeSpace?.invoke(
+                    Shredder.FreeSpaceShredder(it)
+                )
+                showSelectAlgorithm = false
             }
         )
     }
@@ -116,7 +114,7 @@ fun MainScreen(
                             .size(30.dp),
                         imageVector = Icons.Filled.Settings,
                         contentDescription = null,
-                        colorFilter = ColorFilter.tint(color = Color.Black)
+                        colorFilter = ColorFilter.tint(TextColorOnBackground)
                     )
                 }
             }
@@ -136,7 +134,7 @@ fun MainScreen(
                         formattedFreeSpace = formatedAvailableSpace,
                         freeSpaceProgress = freeSpaceProgress,
                         onShredFreeSpaceClicked = {
-                            showShredFreeSpaceAsk = true
+                            showSelectAlgorithm = true
                         }
                     )
                 }

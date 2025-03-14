@@ -103,7 +103,7 @@ class MainActivity : ComponentActivity() {
                     appViewModel.appEventChannel.collect { appEvent ->
                         when (appEvent) {
                             is AppViewModel.AppEvent.StartShredService -> {
-                                startShredderService(appEvent.bundle)
+                                startShredderService()
                             }
 
                             is AppViewModel.AppEvent.StopShredService -> {
@@ -133,18 +133,13 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun stopShredderService() {
-        shredderService?.stopSelf()
+        shredderService?.stopSafely()
         shredderService = null
         appViewModel.toggleShredderServiceRunning(false)
-        ShredderProgressUtil.resetProgress()
     }
 
-    private fun startShredderService(bundle: Bundle) {
-        startService(
-            Intent(applicationContext, ShredderService::class.java).also {
-                it.putExtra("shred_bundle", bundle)
-            }
-        )
+    private fun startShredderService() {
+        startService(Intent(applicationContext, ShredderService::class.java))
         bindService(
             Intent(applicationContext, ShredderService::class.java),
             serviceConnection,

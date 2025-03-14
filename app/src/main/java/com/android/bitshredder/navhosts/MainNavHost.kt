@@ -3,8 +3,6 @@ package com.android.bitshredder.navhosts
 import android.app.Activity
 import android.content.Context
 import android.os.Build
-import android.os.Bundle
-import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,8 +16,8 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.android.bitshredder.enums.ShredAlgorithm
 import com.android.bitshredder.models.Shredder
-import com.android.bitshredder.models.toJsonString
 import com.android.bitshredder.navgraph.MainNavGraph
 import com.android.bitshredder.screens.main.MainScreen
 import com.android.bitshredder.screens.main.SettingsScreen
@@ -103,12 +101,8 @@ fun MainNavHost(
                 formatedAvailableSpace = formattedAvailableSpace,
                 formattedTotalSpace = formattedTotalSpace,
                 freeSpaceProgress = freeSpaceProgress,
-                onStartShredFreeSpace = {
-                    appViewModel.startShredding(
-                        Bundle().also {
-                            it.putString("shredder_object", Shredder.FreeSpaceShredder.toJsonString())
-                        }
-                    )
+                onShredFreeSpace = {
+                    appViewModel.startShredding(it)
                 },
                 onSettingsClicked = {
                     navController.navigate(MainNavGraph.Settings)

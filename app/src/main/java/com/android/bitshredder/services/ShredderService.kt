@@ -5,7 +5,7 @@ import android.app.Service
 import android.content.Intent
 import android.os.Binder
 import android.os.IBinder
-import com.android.bitshredder.models.jsonStringToShredder
+import com.android.bitshredder.models.Shredder
 import com.android.bitshredder.shared.ShredderProgressUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class ShredderService : Service() {
+    private var shredder: Shredder? = null
     private val coroutineScope = CoroutineScope(Dispatchers.IO)
     private val progressState = ShredderProgressUtil.progressState
     private val currentCycleState = ShredderProgressUtil.currentCycleState
@@ -49,16 +50,13 @@ class ShredderService : Service() {
         }
     }
 
-    private fun startProgress(intent: Intent) {
-        val shredBundle = intent.getBundleExtra("shred_bundle")
-        if (shredBundle == null) {
-            stopSelf()
-            return
+    private fun startProgress() {
+        ShredderProgressUtil.shredder?.let {
+            shredder = it
         }
 
-        val shredder = shredBundle.getString("shredder_object")?.jsonStringToShredder()
         if (shredder == null) {
-            stopSelf()
+            stopSafely()
             return
         }
 
@@ -71,7 +69,7 @@ class ShredderService : Service() {
                 )
             }
 
-            stopSelf()
+            stopSafely()
         }
     }
 
@@ -79,14 +77,16 @@ class ShredderService : Service() {
         return if (isRunning) {
             START_NOT_STICKY
         } else {
-            if (intent != null && intent.hasExtra("shred_bundle")) {
-                startProgress(intent)
-            } else {
-                stopSelf()
-            }
-
+            startProgress()
             START_NOT_STICKY
         }
+    }
+
+    fun stopSafely() {
+        coroutineScope.coroutineContext.cancelChildren()
+        isRunning = false
+        ShredderProgressUtil.resetProgress()
+        stopSelf()
     }
 
     override fun onDestroy() {
@@ -98,6 +98,7 @@ class ShredderService : Service() {
 
     private val binder = MyBinder()
     override fun onBind(intent: Intent?): IBinder = binder
+
     inner class MyBinder : Binder() {
         fun getService(): ShredderService = this@ShredderService
     }
