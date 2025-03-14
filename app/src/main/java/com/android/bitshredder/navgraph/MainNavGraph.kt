@@ -9,4 +9,7 @@ sealed class MainNavGraph {
 
     @Serializable
     data object Settings: MainNavGraph()
+
+    @Serializable
+    data object ShredderProgress: MainNavGraph()
 }

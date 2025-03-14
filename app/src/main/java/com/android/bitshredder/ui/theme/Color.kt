@@ -14,8 +14,12 @@ val BackgroundColor = Color(0xFFFFFFFF)
 val TextColorOnBackground = Color(0xFF110808)
 val LightGray = Color(0xFFEEEEEE)
 
-val PrimaryColor = Color(0xFFD92B2B)
-val PrimaryColorLight = Color(0xFFFABFBF)
+val OnBackgroundContainer = Color(0xFFE7E7E7)
+
+val PrimaryColor = Color(0xFF28C586)
+val PrimaryColorLight = Color(0xFFBBFDD3)
 
 val GreenColor = Color(0xFF28C586)
 val GreenColorLight = Color(0xFFBBFDD3)
+
+val RedColor = Color(0xFFD92B2B)

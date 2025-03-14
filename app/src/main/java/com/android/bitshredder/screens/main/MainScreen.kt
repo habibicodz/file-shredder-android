@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,20 +32,49 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.android.bitshredder.R
 import com.android.bitshredder.ui.components.FreeSpaceComponent
+import com.android.bitshredder.ui.dialogs.AppAlertDialog
 import com.android.bitshredder.ui.theme.BackgroundColor
 import com.android.bitshredder.ui.theme.Poppins
 
 @Composable
 @Preview
 fun MainScreen(
-    onSettingsClicked: (() -> Unit)? = null
+    onSettingsClicked: (() -> Unit)? = null,
+    formatedAvailableSpace: String = "",
+    formattedTotalSpace: String = "",
+    freeSpaceProgress: Float = 0.5f,
+    onStartShredFreeSpace: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
+
+    var showShredFreeSpaceAsk by remember {
+        mutableStateOf(false)
+    }
+
     val appName by remember {
         mutableStateOf(
             context.applicationContext.getString(
                 R.string.app_name
             )
+        )
+    }
+
+    if (showShredFreeSpaceAsk) {
+        AppAlertDialog(
+            title = "Shred Free Space",
+            description = "Overwrite free space to prevent deleted file recovery and enhance security. Proceed?",
+            negativeButtonTitle = "Cancel",
+            positiveButtonTitle = "Shred",
+            onPositiveClicked = {
+                onStartShredFreeSpace?.invoke()
+                showShredFreeSpaceAsk = false
+            },
+            onNegativeClicked = {
+                showShredFreeSpaceAsk = false
+            },
+            onDismissRequest = {
+                showShredFreeSpaceAsk = false
+            }
         )
     }
 
@@ -101,7 +131,14 @@ fun MainScreen(
                 )
             ) {
                 item {
-                    FreeSpaceComponent()
+                    FreeSpaceComponent(
+                        formattedTotalSpace = formattedTotalSpace,
+                        formattedFreeSpace = formatedAvailableSpace,
+                        freeSpaceProgress = freeSpaceProgress,
+                        onShredFreeSpaceClicked = {
+                            showShredFreeSpaceAsk = true
+                        }
+                    )
                 }
             }
         }

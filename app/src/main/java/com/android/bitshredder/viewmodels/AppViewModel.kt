@@ -1,21 +1,44 @@
 package com.android.bitshredder.viewmodels
 
 import android.app.Application
-import android.content.Context
+import android.os.Bundle
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.android.bitshredder.navgraph.AppNavGraph
-import com.android.bitshredder.utils.PreferenceUtil
-import com.android.bitshredder.utils.SettingsUtil
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 class AppViewModel(
     application: Application
 ) : AndroidViewModel(application) {
+    private val _appEventChannel = Channel<AppEvent>()
+    val appEventChannel = _appEventChannel.receiveAsFlow()
 
+    private val _isShredderServiceRunning = MutableStateFlow(false)
+    val isShredderServiceRunning = _isShredderServiceRunning.asStateFlow()
+
+    fun toggleShredderServiceRunning(boolean: Boolean) {
+        viewModelScope.launch {
+            _isShredderServiceRunning.emit(boolean)
+        }
+    }
+
+    fun startShredding(bundle: Bundle) {
+        viewModelScope.launch {
+            _appEventChannel.send(AppEvent.StartShredService(bundle))
+        }
+    }
+
+    fun stopShredding() {
+        viewModelScope.launch {
+            _appEventChannel.send(AppEvent.StopShredService)
+        }
+    }
+
+    sealed class AppEvent {
+        data class StartShredService(val bundle: Bundle) : AppEvent()
+        data object StopShredService : AppEvent()
+    }
 }

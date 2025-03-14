@@ -1,9 +1,11 @@
 package com.android.bitshredder
 
-import android.app.ComponentCaller
+import android.content.ComponentName
 import android.content.Intent
+import android.content.ServiceConnection
 import android.os.Build
 import android.os.Bundle
+import android.os.IBinder
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -14,10 +16,15 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.splashscreen.SplashScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.compose.rememberNavController
 import com.android.bitshredder.navgraph.AppNavGraph
 import com.android.bitshredder.navhosts.AppNavHost
+import com.android.bitshredder.services.ShredderService
+import com.android.bitshredder.shared.ShredderProgressUtil
 import com.android.bitshredder.ui.theme.BackgroundColor
 import com.android.bitshredder.utils.PreferenceUtil
 import com.android.bitshredder.utils.SettingsUtil
@@ -30,6 +37,21 @@ class MainActivity : ComponentActivity() {
     private lateinit var appViewModel: AppViewModel
     private lateinit var splashScreen: SplashScreen
     private var showSplashScreen = true
+
+    private var shredderService: ShredderService? = null
+    private val serviceConnection: ServiceConnection = object : ServiceConnection {
+        override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
+            val binder = service as ShredderService.MyBinder
+            shredderService = binder.getService()
+            appViewModel.toggleShredderServiceRunning(true)
+        }
+
+        override fun onServiceDisconnected(name: ComponentName?) {
+            shredderService = null
+            appViewModel.toggleShredderServiceRunning(false)
+            ShredderProgressUtil.resetProgress()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,6 +80,7 @@ class MainActivity : ComponentActivity() {
             }
 
             AppNavHost(
+                appViewModel = appViewModel,
                 navController = appNavController,
                 startDestination = AppNavGraph.Splash,
                 onGrant = {
@@ -72,6 +95,61 @@ class MainActivity : ComponentActivity() {
                 }
             )
         }
+
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    appViewModel.appEventChannel.collect { appEvent ->
+                        when (appEvent) {
+                            is AppViewModel.AppEvent.StartShredService -> {
+                                startShredderService(appEvent.bundle)
+                            }
+
+                            is AppViewModel.AppEvent.StopShredService -> {
+                                stopShredderService()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        bindService(
+            Intent(applicationContext, ShredderService::class.java),
+            serviceConnection,
+            0
+        )
+    }
+
+    override fun onStop() {
+        super.onStop()
+        shredderService?.let {
+            unbindService(serviceConnection)
+        }
+    }
+
+    private fun stopShredderService() {
+        shredderService?.stopSelf()
+        shredderService = null
+        appViewModel.toggleShredderServiceRunning(false)
+        ShredderProgressUtil.resetProgress()
+    }
+
+    private fun startShredderService(bundle: Bundle) {
+        startService(
+            Intent(applicationContext, ShredderService::class.java).also {
+                it.putExtra("shred_bundle", bundle)
+            }
+        )
+        bindService(
+            Intent(applicationContext, ShredderService::class.java),
+            serviceConnection,
+            0
+        )
     }
 
     private fun getInitialScreen(): AppNavGraph {

@@ -12,6 +12,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.android.bitshredder.ui.theme.GreenColor
 import com.android.bitshredder.ui.theme.Poppins
 import com.android.bitshredder.ui.theme.PrimaryColor
 import com.android.bitshredder.ui.theme.PrimaryColorLight
@@ -22,8 +23,8 @@ fun AppElevatedButton(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     text: String = "Button",
-    containerColor: Color = PrimaryColorLight,
-    contentColor: Color = PrimaryColor,
+    containerColor: Color = GreenColor,
+    contentColor: Color = Color.White,
     fontSize: TextUnit = 16.sp
 ) {
     Button(

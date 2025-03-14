@@ -11,9 +11,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -25,19 +22,18 @@ import androidx.compose.ui.unit.sp
 import com.android.bitshredder.ui.buttons.AppElevatedButton
 import com.android.bitshredder.ui.theme.GreenColor
 import com.android.bitshredder.ui.theme.Poppins
+import com.android.bitshredder.ui.theme.PrimaryColor
 import com.android.bitshredder.ui.theme.TextColorOnBackground
 
 @Composable
 @Preview
 fun FreeSpaceComponent(
     modifier: Modifier = Modifier,
-    freeSpace: Long = 5000L,
-    onShredFreeSpace: (() -> Unit)? = null
+    formattedTotalSpace: String = "",
+    formattedFreeSpace: String = "",
+    freeSpaceProgress: Float = 0.5f,
+    onShredFreeSpaceClicked: (() -> Unit)? = null,
 ) {
-    val formatedFreeSpace by remember(freeSpace) {
-        mutableStateOf("7.5 GB")
-    }
-
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -54,7 +50,7 @@ fun FreeSpaceComponent(
                 modifier = Modifier.size(60.dp),
                 strokeCap = StrokeCap.Round,
                 strokeWidth = 8.dp,
-                progress = { 0.5f },
+                progress = { freeSpaceProgress },
                 color = GreenColor,
                 trackColor = Color(0xFFE7E7E7)
             )
@@ -71,19 +67,32 @@ fun FreeSpaceComponent(
                     fontFamily = Poppins
                 )
 
-                Text(
-                    text = formatedFreeSpace,
-                    color = TextColorOnBackground,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 40.sp,
-                    fontFamily = Poppins
-                )
+                Row (
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = formattedFreeSpace,
+                        color = GreenColor,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 20.sp,
+                        fontFamily = Poppins
+                    )
+
+                    Text(
+                        text = " / $formattedTotalSpace",
+                        color = Color.Gray,
+                        fontWeight = FontWeight.Normal,
+                        fontSize = 12.sp,
+                        fontFamily = Poppins
+                    )
+                }
             }
         }
 
         AppElevatedButton(
             text = "Shred Free Space",
-            onClick = onShredFreeSpace,
+            onClick = onShredFreeSpaceClicked,
             containerColor = GreenColor,
             contentColor = Color.White
         )
