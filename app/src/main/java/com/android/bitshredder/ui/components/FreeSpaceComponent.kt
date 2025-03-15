@@ -2,13 +2,19 @@ package com.android.bitshredder.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -33,6 +39,7 @@ fun FreeSpaceComponent(
     formattedFreeSpace: String = "",
     freeSpaceProgress: Float = 0.5f,
     onShredFreeSpaceClicked: (() -> Unit)? = null,
+    onRefresh: (() -> Unit)? = null
 ) {
     Column(
         modifier = modifier
@@ -46,14 +53,28 @@ fun FreeSpaceComponent(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(60.dp),
-                strokeCap = StrokeCap.Round,
-                strokeWidth = 8.dp,
-                progress = { freeSpaceProgress },
-                color = GreenColor,
-                trackColor = Color(0xFFE7E7E7)
-            )
+            Box(
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(60.dp),
+                    strokeCap = StrokeCap.Round,
+                    strokeWidth = 8.dp,
+                    progress = { freeSpaceProgress },
+                    color = GreenColor,
+                    trackColor = Color(0xFFE7E7E7)
+                )
+
+                IconButton(
+                    onClick = { onRefresh?.invoke() }, colors = IconButtonDefaults.iconButtonColors(
+                        contentColor = TextColorOnBackground
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Refresh, contentDescription = null
+                    )
+                }
+            }
 
             Column(
                 modifier = Modifier
@@ -67,7 +88,7 @@ fun FreeSpaceComponent(
                     fontFamily = Poppins
                 )
 
-                Row (
+                Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {

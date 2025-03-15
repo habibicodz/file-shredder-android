@@ -139,6 +139,7 @@ fun MainScreen(
                         formattedTotalSpace = formattedTotalSpace,
                         formattedFreeSpace = formatedAvailableSpace,
                         freeSpaceProgress = freeSpaceProgress,
+                        onRefresh = updateStorageInfo,
                         onShredFreeSpaceClicked = {
                             showSelectAlgorithm = true
                         }

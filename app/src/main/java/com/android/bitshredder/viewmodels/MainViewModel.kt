@@ -29,7 +29,7 @@ class MainViewModel(
         MutableStateFlow(
             (value.first.toFloat() / value.second.toFloat())
         )
-    }.stateIn(
+    }.stateIn (
         scope = viewModelScope,
         started = SharingStarted.Eagerly,
         initialValue = _storageInfo.value.second.toFloat() / _storageInfo.value.first.toFloat()
