@@ -16,9 +16,9 @@ object ShredderProgressUtil {
 
     fun setShredder(sh: Shredder) {
         resetProgress()
-        shredder = sh
         algorithmTypeState.value = sh.shredAlgorithm.algoName
-        totalCycles.value = sh.cycles
+        totalCycles.value = sh.shredAlgorithm.cycles
+        shredder = sh
     }
 
     fun resetProgress() {

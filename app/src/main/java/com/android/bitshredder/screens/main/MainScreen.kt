@@ -18,6 +18,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,7 +47,8 @@ fun MainScreen(
     formatedAvailableSpace: String = "",
     formattedTotalSpace: String = "",
     freeSpaceProgress: Float = 0.5f,
-    onShredFreeSpace: ((Shredder) -> Unit)? = null
+    onShredFreeSpace: ((Shredder) -> Unit)? = null,
+    updateStorageInfo: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
 
@@ -60,6 +62,10 @@ fun MainScreen(
                 R.string.app_name
             )
         )
+    }
+
+    LaunchedEffect(Unit) {
+        updateStorageInfo?.invoke()
     }
 
     if (showSelectAlgorithm) {

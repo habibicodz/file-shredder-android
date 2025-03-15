@@ -16,8 +16,6 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.android.bitshredder.enums.ShredAlgorithm
-import com.android.bitshredder.models.Shredder
 import com.android.bitshredder.navgraph.MainNavGraph
 import com.android.bitshredder.screens.main.MainScreen
 import com.android.bitshredder.screens.main.SettingsScreen
@@ -73,16 +71,18 @@ fun MainNavHost(
                     }
                 }
             }
-        }
 
-        lifecycleOwner.lifecycle.currentStateFlow.collect { lifecycleState ->
-            when (lifecycleState) {
-                Lifecycle.State.RESUMED -> {
-                    mainViewModel.updateStorageInfo()
-                }
+            launch {
+                lifecycleOwner.lifecycle.currentStateFlow.collect { lifecycleState ->
+                    when (lifecycleState) {
+                        Lifecycle.State.RESUMED -> {
+                            mainViewModel.updateStorageInfo()
+                        }
 
-                else -> {
+                        else -> {
 
+                        }
+                    }
                 }
             }
         }
@@ -106,6 +106,9 @@ fun MainNavHost(
                 },
                 onSettingsClicked = {
                     navController.navigate(MainNavGraph.Settings)
+                },
+                updateStorageInfo = {
+                    mainViewModel.updateStorageInfo()
                 }
             )
         }

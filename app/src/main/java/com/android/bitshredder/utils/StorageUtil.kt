@@ -5,7 +5,7 @@ import android.os.StatFs
 
 
 object StorageUtil {
-    fun getTotalStorageInBytes(): Pair<Long, Long> {
+    fun getStorageInfoInBytes(): Pair<Long, Long> {
         val internalStorage = Environment.getDataDirectory()
         val statFs = StatFs(internalStorage.absolutePath)
 
