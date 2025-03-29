@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.IconButton
@@ -33,7 +32,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.android.bitshredder.R
-import com.android.bitshredder.models.Shredder
+import com.android.bitshredder.models.DeviceStorageInfo
+import com.android.bitshredder.shredder.ShredderType
 import com.android.bitshredder.ui.components.FreeSpaceComponent
 import com.android.bitshredder.ui.dialogs.AlgorithmSelectorDialog
 import com.android.bitshredder.ui.theme.BackgroundColor
@@ -44,11 +44,9 @@ import com.android.bitshredder.ui.theme.TextColorOnBackground
 @Preview
 fun MainScreen(
     onSettingsClicked: (() -> Unit)? = null,
-    formatedAvailableSpace: String = "",
-    formattedTotalSpace: String = "",
-    freeSpaceProgress: Float = 0.5f,
-    onShredFreeSpace: ((Shredder) -> Unit)? = null,
-    updateStorageInfo: (() -> Unit)? = null
+    onShredFreeSpace: ((ShredderType) -> Unit)? = null,
+    updateStorageInfo: (() -> Unit)? = null,
+    storageInfo: DeviceStorageInfo = DeviceStorageInfo()
 ) {
     val context = LocalContext.current
 
@@ -75,7 +73,7 @@ fun MainScreen(
             },
             onAlgorithmSelect = {
                 onShredFreeSpace?.invoke(
-                    Shredder.FreeSpaceShredder(it)
+                    ShredderType.FreeSpaceShredderType(it)
                 )
                 showSelectAlgorithm = false
             }
@@ -136,14 +134,23 @@ fun MainScreen(
             ) {
                 item {
                     FreeSpaceComponent(
-                        formattedTotalSpace = formattedTotalSpace,
-                        formattedFreeSpace = formatedAvailableSpace,
-                        freeSpaceProgress = freeSpaceProgress,
+                        storageInfo = storageInfo,
                         onRefresh = updateStorageInfo,
                         onShredFreeSpaceClicked = {
                             showSelectAlgorithm = true
                         }
                     )
+                }
+
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(
+                            10.dp,
+                            alignment = Alignment.CenterHorizontally
+                        )
+                    ) {
+                    }
                 }
             }
         }

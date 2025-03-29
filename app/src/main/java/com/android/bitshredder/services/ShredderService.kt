@@ -6,31 +6,27 @@ import android.content.Intent
 import android.os.Binder
 import android.os.IBinder
 import android.util.Log
-import com.android.bitshredder.enums.ShredAlgorithm
-import com.android.bitshredder.models.Shredder
-import com.android.bitshredder.shared.ShredderProgressUtil
+import com.android.bitshredder.shredder.ShredAlgorithm
+import com.android.bitshredder.shredder.ShredderType
+import com.android.bitshredder.shredder.ShredderProgressRepository
 import com.android.bitshredder.utils.DirUtil
-import com.android.bitshredder.utils.ShredderUtil
+import com.android.bitshredder.shredder.ShredderUtil
 import com.android.bitshredder.utils.StorageUtil
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.cancelChildren
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
 
 class ShredderService : Service() {
-    private var shredder: Shredder? = null
+    private var shredderType: ShredderType? = null
     private val coroutineScope = CoroutineScope(Dispatchers.Default)
-    private val currentCycleState = ShredderProgressUtil.currentCycleState
-    private val algorithmTypeState = ShredderProgressUtil.algorithmTypeState
     private lateinit var notificationManager: NotificationManager
     private val progressState = MutableStateFlow(Pair(0L, 0L))
 
@@ -51,9 +47,9 @@ class ShredderService : Service() {
         )
 
         coroutineScope.launch {
-            progressState.sample(200.milliseconds).collectLatest { progress ->
+            progressState.sample(500.milliseconds).collectLatest { progress ->
                 val progressPercent = ((progress.first.toFloat() / progress.second.toFloat()) * 100)
-                ShredderProgressUtil.progressState.emit(progressPercent.toInt())
+                ShredderProgressRepository.progressState.emit(progressPercent.toInt())
 
                 withContext(Dispatchers.Main) {
                     ShredderNotificationUtil.updateNotification(
@@ -67,11 +63,11 @@ class ShredderService : Service() {
     }
 
     private fun startProgress() {
-        ShredderProgressUtil.shredder?.let {
-            shredder = it
+        ShredderProgressRepository.shredderType?.let {
+            shredderType = it
 
             when (it) {
-                is Shredder.FreeSpaceShredder -> {
+                is ShredderType.FreeSpaceShredderType -> {
                     shredFreeSpace(it.shredAlgorithm)
                 }
             }
@@ -82,8 +78,8 @@ class ShredderService : Service() {
 
     private fun shredFreeSpace(shredAlgorithm: ShredAlgorithm) {
         coroutineScope.launch {
-            val storageInfo = StorageUtil.getStorageInfoInBytes()
-            progressState.emit(Pair(0L, storageInfo.first))
+            val storageInfo = StorageUtil.getStorageInfo()
+            progressState.emit(Pair(0L, storageInfo.freeSpace))
 
             try {
                 ShredderUtil.shredFreeSpace(
@@ -120,14 +116,14 @@ class ShredderService : Service() {
     fun stopSafely() {
         coroutineScope.coroutineContext.cancelChildren()
         isRunning = false
-        ShredderProgressUtil.resetProgress()
+        ShredderProgressRepository.resetProgress()
         stopSelf()
     }
 
     override fun onDestroy() {
         coroutineScope.coroutineContext.cancelChildren()
         isRunning = false
-        ShredderProgressUtil.resetProgress()
+        ShredderProgressRepository.resetProgress()
         super.onDestroy()
     }
 

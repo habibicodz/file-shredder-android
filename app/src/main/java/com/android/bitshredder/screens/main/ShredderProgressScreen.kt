@@ -37,7 +37,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.android.bitshredder.shared.ShredderProgressUtil
+import com.android.bitshredder.shredder.ShredderProgressRepository
 import com.android.bitshredder.ui.buttons.AppElevatedButton
 import com.android.bitshredder.ui.dialogs.AppAlertDialog
 import com.android.bitshredder.ui.theme.BackgroundColor
@@ -52,14 +52,14 @@ import com.android.bitshredder.ui.theme.TextColorOnBackground
 fun ShredderProgressScreen(
     onCloseConfirmed: (() -> Unit)? = null
 ) {
-    val shredderProgress by ShredderProgressUtil.progressState.collectAsStateWithLifecycle()
+    val shredderProgress by ShredderProgressRepository.progressState.collectAsStateWithLifecycle()
     val shredderProgressFloat by remember(shredderProgress) {
         mutableFloatStateOf(shredderProgress.toFloat() / 100f)
     }
     val shredderAnimatedProgress by animateFloatAsState(shredderProgressFloat)
 
-    val currentCycle = ShredderProgressUtil.currentCycleState.collectAsStateWithLifecycle()
-    val algorithmType = ShredderProgressUtil.algorithmTypeState.collectAsStateWithLifecycle()
+    val currentCycle = ShredderProgressRepository.currentCycleState.collectAsStateWithLifecycle()
+    val algorithmType = ShredderProgressRepository.algorithmTypeState.collectAsStateWithLifecycle()
     var showBackPrompt by remember { mutableStateOf(false) }
 
     BackHandler {

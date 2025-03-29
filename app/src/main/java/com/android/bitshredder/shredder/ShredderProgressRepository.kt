@@ -1,11 +1,9 @@
-package com.android.bitshredder.shared
+package com.android.bitshredder.shredder
 
-import com.android.bitshredder.models.Shredder
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.update
 
-object ShredderProgressUtil {
-    var shredder: Shredder? = null
+object ShredderProgressRepository {
+    var shredderType: ShredderType? = null
         private set
 
 
@@ -14,11 +12,11 @@ object ShredderProgressUtil {
     val totalCycles = MutableStateFlow(1)
     val algorithmTypeState = MutableStateFlow("0xFF")
 
-    fun setShredder(sh: Shredder) {
+    fun setShredder(sh: ShredderType) {
         resetProgress()
         algorithmTypeState.value = sh.shredAlgorithm.algoName
         totalCycles.value = sh.shredAlgorithm.cycles
-        shredder = sh
+        shredderType = sh
     }
 
     fun resetProgress() {

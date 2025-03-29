@@ -1,5 +1,8 @@
 package com.android.bitshredder.ui.components
 
+import android.content.Context
+import android.text.format.Formatter
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,30 +20,56 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.android.bitshredder.models.DeviceStorageInfo
 import com.android.bitshredder.ui.buttons.AppElevatedButton
 import com.android.bitshredder.ui.theme.GreenColor
 import com.android.bitshredder.ui.theme.Poppins
-import com.android.bitshredder.ui.theme.PrimaryColor
 import com.android.bitshredder.ui.theme.TextColorOnBackground
+import com.android.bitshredder.utils.StorageUtil
 
 @Composable
 @Preview
 fun FreeSpaceComponent(
     modifier: Modifier = Modifier,
-    formattedTotalSpace: String = "",
-    formattedFreeSpace: String = "",
-    freeSpaceProgress: Float = 0.5f,
+    storageInfo: DeviceStorageInfo = DeviceStorageInfo(),
     onShredFreeSpaceClicked: (() -> Unit)? = null,
     onRefresh: (() -> Unit)? = null
 ) {
+    val context: Context = LocalContext.current
+
+    val formattedFreeSpace by remember {
+        mutableStateOf(
+            Formatter.formatFileSize(
+                context.applicationContext,
+                storageInfo.freeSpace
+            )
+        )
+    }
+    val formattedTotalSpace by remember {
+        mutableStateOf(
+            Formatter.formatFileSize(
+                context.applicationContext,
+                storageInfo.totalSpace
+            )
+        )
+    }
+    val freeSpaceProgress by animateFloatAsState(
+        targetValue = storageInfo.freeSpace.toFloat() / storageInfo.totalSpace.toFloat()
+    )
+
+
     Column(
         modifier = modifier
             .fillMaxWidth()

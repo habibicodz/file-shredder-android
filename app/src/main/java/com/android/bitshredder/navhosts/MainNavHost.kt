@@ -38,9 +38,7 @@ fun MainNavHost(
     val navController = rememberNavController()
     val mainViewModel: MainViewModel = viewModel()
     val lifecycleOwner = LocalLifecycleOwner.current
-    val formattedAvailableSpace by mainViewModel.formatedAvailableSpace.collectAsStateWithLifecycle()
-    val formattedTotalSpace by mainViewModel.formatedTotalSpace.collectAsStateWithLifecycle()
-    val freeSpaceProgress by mainViewModel.freeSpaceProgress.collectAsStateWithLifecycle()
+    val storageInfo by mainViewModel.storageInfo.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         activity?.let {
@@ -98,9 +96,7 @@ fun MainNavHost(
     ) {
         composable<MainNavGraph.Main> {
             MainScreen(
-                formatedAvailableSpace = formattedAvailableSpace,
-                formattedTotalSpace = formattedTotalSpace,
-                freeSpaceProgress = freeSpaceProgress,
+                storageInfo = storageInfo,
                 onShredFreeSpace = {
                     appViewModel.startShredding(it)
                 },

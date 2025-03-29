@@ -31,7 +31,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.android.bitshredder.enums.ShredAlgorithm
+import com.android.bitshredder.shredder.ShredAlgorithm
 import com.android.bitshredder.ui.buttons.AppElevatedButton
 import com.android.bitshredder.ui.theme.GreenColor
 import com.android.bitshredder.ui.theme.OnBackgroundContainer

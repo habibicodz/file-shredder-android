@@ -2,10 +2,11 @@ package com.android.bitshredder.utils
 
 import android.os.Environment
 import android.os.StatFs
+import com.android.bitshredder.models.DeviceStorageInfo
 
 
 object StorageUtil {
-    fun getStorageInfoInBytes(): Pair<Long, Long> {
+    fun getStorageInfo(): DeviceStorageInfo {
         val internalStorage = Environment.getDataDirectory()
         val statFs = StatFs(internalStorage.absolutePath)
 
@@ -15,7 +16,12 @@ object StorageUtil {
 
         val totalSpace = totalBlocks * blockSize // Total storage space
         val availableSpace = availableBlocks * blockSize // Available space
+        val usedSpace = totalSpace - availableSpace
 
-        return Pair(availableSpace, totalSpace)
+        return DeviceStorageInfo(
+            totalSpace = totalSpace,
+            freeSpace = availableSpace,
+            usedSpace = usedSpace
+        )
     }
 }
