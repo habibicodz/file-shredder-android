@@ -2,6 +2,7 @@ package com.android.bitshredder.screens.main
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +24,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -37,12 +37,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.android.bitshredder.shredder.ShredderProgressRepository
+import com.android.bitshredder.shredder.SharedShredProgress
+import com.android.bitshredder.shredder.state.ShredProgressState
 import com.android.bitshredder.ui.buttons.AppElevatedButton
 import com.android.bitshredder.ui.dialogs.AppAlertDialog
 import com.android.bitshredder.ui.theme.BackgroundColor
 import com.android.bitshredder.ui.theme.GreenColor
-import com.android.bitshredder.ui.theme.OnBackgroundContainer
 import com.android.bitshredder.ui.theme.Poppins
 import com.android.bitshredder.ui.theme.RedColor
 import com.android.bitshredder.ui.theme.TextColorOnBackground
@@ -52,14 +52,43 @@ import com.android.bitshredder.ui.theme.TextColorOnBackground
 fun ShredderProgressScreen(
     onCloseConfirmed: (() -> Unit)? = null
 ) {
-    val shredderProgress by ShredderProgressRepository.progressState.collectAsStateWithLifecycle()
-    val shredderProgressFloat by remember(shredderProgress) {
-        mutableFloatStateOf(shredderProgress.toFloat() / 100f)
+    val shredProgressState by SharedShredProgress.shredProgressState.collectAsStateWithLifecycle()
+    val algorithmName by remember(shredProgressState) {
+        mutableStateOf(
+            if (shredProgressState is ShredProgressState.Progress) {
+                (shredProgressState as ShredProgressState.Progress).algorithm.algoName
+            } else {
+                ""
+            }
+        )
     }
-    val shredderAnimatedProgress by animateFloatAsState(shredderProgressFloat)
 
-    val currentCycle = ShredderProgressRepository.currentCycleState.collectAsStateWithLifecycle()
-    val algorithmType = ShredderProgressRepository.algorithmTypeState.collectAsStateWithLifecycle()
+    val animatedProgress by animateIntAsState(
+        targetValue = when (shredProgressState) {
+            is ShredProgressState.Progress -> {
+                (shredProgressState as ShredProgressState.Progress).progressPercentage
+            }
+
+            else -> {
+                0
+            }
+        }
+    )
+
+    val animatedCircularProgress by animateFloatAsState(
+        targetValue = when (shredProgressState) {
+            is ShredProgressState.Progress -> {
+                (shredProgressState as ShredProgressState.Progress).progressPercentage.toFloat() / 100f
+            }
+
+            else -> {
+                0f
+            }
+        }
+    )
+
+
+
     var showBackPrompt by remember { mutableStateOf(false) }
 
     BackHandler {
@@ -134,7 +163,7 @@ fun ShredderProgressScreen(
                             shape = RoundedCornerShape(20.dp)
                         )
                         .padding(start = 20.dp, end = 20.dp, top = 5.dp, bottom = 5.dp),
-                    text = algorithmType.value,
+                    text = algorithmName,
                     fontFamily = Poppins,
                     fontWeight = FontWeight.Normal,
                     fontSize = 16.sp,
@@ -153,15 +182,15 @@ fun ShredderProgressScreen(
                 ) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(150.dp),
-                        progress = { shredderAnimatedProgress },
+                        progress = { animatedCircularProgress },
                         color = GreenColor,
                         strokeWidth = 10.dp,
                         strokeCap = StrokeCap.Round,
-                        trackColor = OnBackgroundContainer
+                        trackColor = Color(0xFFE0E0E0)
                     )
 
                     Text(
-                        text = "$shredderProgress%",
+                        text = "$animatedProgress%",
                         fontFamily = Poppins,
                         fontSize = 40.sp,
                         fontWeight = FontWeight.Normal,
@@ -170,15 +199,29 @@ fun ShredderProgressScreen(
                 }
             }
 
-            AppElevatedButton(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(90.dp)
                     .padding(20.dp),
-                onClick = { showBackPrompt = true },
-                text = "Stop Shred",
-                containerColor = GreenColor,
-            )
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = "Note: During progress it is common that the device may become unresponsive.",
+                    fontFamily = Poppins,
+                    fontWeight = FontWeight.Normal,
+                    fontSize = 14.sp,
+                    color = Color.DarkGray
+                )
+
+                AppElevatedButton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+                    onClick = { showBackPrompt = true },
+                    text = "Stop Shred",
+                    containerColor = GreenColor,
+                )
+            }
         }
 
     }

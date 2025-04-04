@@ -24,7 +24,7 @@ import androidx.navigation.compose.rememberNavController
 import com.android.bitshredder.navgraph.AppNavGraph
 import com.android.bitshredder.navhosts.AppNavHost
 import com.android.bitshredder.services.ShredderService
-import com.android.bitshredder.shredder.ShredderProgressRepository
+import com.android.bitshredder.shredder.SharedShredProgress
 import com.android.bitshredder.ui.theme.BackgroundColor
 import com.android.bitshredder.utils.PreferenceUtil
 import com.android.bitshredder.utils.SettingsUtil
@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
         override fun onServiceDisconnected(name: ComponentName?) {
             shredderService = null
             appViewModel.toggleShredderServiceRunning(false)
-            ShredderProgressRepository.resetProgress()
+            SharedShredProgress.resetProgress()
         }
     }
 

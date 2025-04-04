@@ -12,4 +12,7 @@ sealed class MainNavGraph {
 
     @Serializable
     data object ShredderProgress: MainNavGraph()
+
+    @Serializable
+    data object FileExplorer: MainNavGraph()
 }

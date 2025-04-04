@@ -2,6 +2,7 @@
     <string name="app_name">BitShredder</string>
     <string name="app_shared_preference_name">bitshredder_app_prefs</string>
     <string name="is_welcome_finished_pref">is_welcome_finished_pref</string>
+    <string name="can_show_hidden_file_in_explorer_pref">can_show_hidden_file_in_explorer_pref</string>
     <string name="welcome_description">Shred files with secure deletion algorithms, ensuring data is irrecoverable. Protect privacy with advance overwrite techniques.</string>
     <string name="storage_permission_description">Storage access is needed to securely erase files beyond recovery. We never collect or share your data - only overwrite it safely.</string>
 </resources>

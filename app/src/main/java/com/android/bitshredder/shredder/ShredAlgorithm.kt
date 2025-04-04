@@ -4,6 +4,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 enum class ShredAlgorithm(val algoName: String, val cycles: Int) {
-    _0XFF("0xFF", 1),
-    _0X00("0x00", 1)
+    ZERO_FILL("0x00 - Zero Fill", 1),
+    FILL_0xFF("0xFF - Fill with 0xFF", 1),
 }

@@ -17,6 +17,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.android.bitshredder.navgraph.MainNavGraph
+import com.android.bitshredder.screens.main.FileExplorerScreen
 import com.android.bitshredder.screens.main.MainScreen
 import com.android.bitshredder.screens.main.SettingsScreen
 import com.android.bitshredder.screens.main.ShredderProgressScreen
@@ -105,12 +106,25 @@ fun MainNavHost(
                 },
                 updateStorageInfo = {
                     mainViewModel.updateStorageInfo()
+                },
+                onFileExplorerClicked = {
+                    navController.navigate(
+                        MainNavGraph.FileExplorer
+                    )
                 }
             )
         }
 
         composable<MainNavGraph.Settings> {
             SettingsScreen(
+                onBackClicked = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable<MainNavGraph.FileExplorer> {
+            FileExplorerScreen(
                 onBackClicked = {
                     navController.popBackStack()
                 }

@@ -14,6 +14,25 @@ object PreferenceUtil {
         )
     }
 
+    fun canShowHiddenFilesInExplorer(context: Context): Boolean {
+        val applicationContext: Context = context.applicationContext
+        return getSharedPreferences(applicationContext).getBoolean(
+            applicationContext.getString(R.string.can_show_hidden_file_in_explorer_pref),
+            true
+        )
+    }
+
+    fun toggleCanShowHiddenFilesInExplorer(context: Context) {
+        val applicationContext: Context = context.applicationContext
+
+        getSharedPreferences(applicationContext).edit {
+            putBoolean(
+                applicationContext.getString(R.string.can_show_hidden_file_in_explorer_pref),
+                !canShowHiddenFilesInExplorer(applicationContext)
+            )
+        }
+    }
+
     fun isWelcomeFinished(context: Context): Boolean {
         val applicationContext: Context = context.applicationContext
         return getSharedPreferences(applicationContext)

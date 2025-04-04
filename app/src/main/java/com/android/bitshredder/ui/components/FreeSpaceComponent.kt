@@ -35,9 +35,9 @@ import androidx.compose.ui.unit.sp
 import com.android.bitshredder.models.DeviceStorageInfo
 import com.android.bitshredder.ui.buttons.AppElevatedButton
 import com.android.bitshredder.ui.theme.GreenColor
+import com.android.bitshredder.ui.theme.OnBackgroundContainer
 import com.android.bitshredder.ui.theme.Poppins
 import com.android.bitshredder.ui.theme.TextColorOnBackground
-import com.android.bitshredder.utils.StorageUtil
 
 @Composable
 @Preview
@@ -73,7 +73,7 @@ fun FreeSpaceComponent(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(color = Color(0xFFF6F6F6), shape = RoundedCornerShape(20.dp))
+            .background(color = OnBackgroundContainer, shape = RoundedCornerShape(20.dp))
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {

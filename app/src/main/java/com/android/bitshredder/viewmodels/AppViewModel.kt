@@ -3,8 +3,8 @@ package com.android.bitshredder.viewmodels
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.android.bitshredder.shredder.ShredderType
-import com.android.bitshredder.shredder.ShredderProgressRepository
+import com.android.bitshredder.shredder.ShredTarget
+import com.android.bitshredder.shredder.SharedShredProgress
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,9 +26,9 @@ class AppViewModel(
         }
     }
 
-    fun startShredding(shredderType: ShredderType) {
+    fun startShredding(shredTarget: ShredTarget) {
         viewModelScope.launch {
-            ShredderProgressRepository.setShredder(shredderType)
+            SharedShredProgress.setShredder(shredTarget)
             _appEventChannel.send(AppEvent.StartShredService)
         }
     }

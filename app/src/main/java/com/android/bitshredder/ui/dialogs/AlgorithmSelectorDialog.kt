@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.android.bitshredder.shredder.ShredAlgorithm
 import com.android.bitshredder.ui.buttons.AppElevatedButton
+import com.android.bitshredder.ui.theme.BackgroundColor
 import com.android.bitshredder.ui.theme.GreenColor
 import com.android.bitshredder.ui.theme.OnBackgroundContainer
 import com.android.bitshredder.ui.theme.Poppins
@@ -57,7 +58,7 @@ fun AlgorithmSelectorDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    color = Color.White,
+                    color = BackgroundColor,
                     shape = RoundedCornerShape(20.dp),
                 )
                 .padding(20.dp),

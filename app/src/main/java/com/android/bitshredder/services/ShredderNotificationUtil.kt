@@ -43,7 +43,7 @@ object ShredderNotificationUtil {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 SHREDDER_CHANNEL_ID,
-                "Shredder Service",
+                "ShreddingTask Service",
                 NotificationManager.IMPORTANCE_LOW
             )
 
